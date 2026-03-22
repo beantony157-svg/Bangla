@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangla Barnamala & Kar Builder</title>
+    
+    <!-- Google Fonts: Noto Sans Bengali for excellent rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #009688;
+            --primary-dark: #00796b;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333;
+            --text-light: #666;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans Bengali', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .container {
+                grid-template-columns: 1fr 1.2fr; /* Grid on left, Result on right */
+                align-items: start;
+            }
+        }
+
+        /* --- Header --- */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            grid-column: 1 / -1;
+        }
+
+        h1 {
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* --- Search & Grid Section --- */
+        .selection-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-family: 'Noto Sans Bengali', sans-serif;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 10px;
+        }
+
+        .char-btn {
+            aspect-ratio: 1;
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+        }
+
+        .char-btn:hover {
+            background-color: #e0f2f1;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .char-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary-dark);
+            box-shadow: 0 4px 8px rgba(0, 150, 136, 0.3);
+        }
+
+        .divider {
+            grid-column: 1 / -1;
+            height: 1px;
+            background: var(--border-color);
+            margin: 10px 0;
+        }
+
+        /* --- Result Section --- */
+        .result-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 20px;
+            min-height: 400px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 15px;
+        }
+
+        .selected-big {
+            font-size: 3rem;
+            color: var(--primary);
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .copy-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: inherit;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Table Styling */
+        .combinations-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .combinations-table th {
+            text-align: left;
+            padding: 10px;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .combinations-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 1.1rem;
+        }
+
+        .combinations-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .combinations-table .vowel-col {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .combinations-table .result-col {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .placeholder-text {
+            text-align: center;
+            color: var(--text-light);
+            padding: 40px;
+            font-style: italic;
+        }
+
+        /* Toast Notification */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #333;
+            color: #fff;
+            text-align: center;
+            border-radius: 4px;
+            padding: 16px;
+            position: fixed;
+            z-index: 1;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            font-size: 17px;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Bangla Barnamala & Kar</h1>
+            <p class="subtitle">Select a consonant to see vowel combinations (Barakhadi)</p>
+        </header>
+
+        <!-- Left Column: Input -->
+        <div class="selection-panel">
+            <input type="text" id="searchBox" class="search-box" placeholder="Search character (e.g., ক)...">
+            
+            <div id="consonantGrid" class="char-grid">
+                <!-- Grid items generated by JS -->
+            </div>
+        </div>
+
+        <!-- Right Column: Output -->
+        <div class="result-panel">
+            <div id="emptyState" class="placeholder-text">
+                Click on a consonant (ব্যঞ্জনবর্ণ) from the grid to see combinations.
+            </div>
+
+            <div id="contentState" style="display: none;">
+                <div class="result-header">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-size: 0.9rem; color: #666;">Selected:</span>
+                        <div id="selectedCharDisplay" class="selected-big">ক</div>
+                    </div>
+                    <button class="copy-btn" onclick="copyAll()">
+                        <span>Copy All</span>
+                    </button>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="combinations-table">
+                        <thead>
+                            <tr>
+                                <th>Kar Name</th>
+                                <th>Vowel</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Rows generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">Copied to clipboard!</div>
+
+    <script>
+        // --- DATA ---
+
+        // Consonants organized logically
+        const consonants = [
+            'ক', 'খ', 'গ', 'ঘ', 'ঙ',
+            'চ', 'ছ', 'জ', 'ঝ', 'ঞ',
+            'ট', 'ঠ', 'ড', 'ঢ', 'ণ',
+            'ত', 'থ', 'দ', 'ধ', 'ন',
+            'প', 'ফ', 'ব', 'ভ', 'ম',
+            'য', 'র', 'ল', 'শ', 'ষ', 'স', 'হ',
+            'ড়', 'ঢ়', 'য়', 'ৎ',
+            'ং', 'ঃ', 'ঁ' // Modifiers included as requested
+        ];
+
+        // Vowel Definitions (Kar)
+        const vowelMap = [
+            { vowel: 'অ', kar: '', name: 'No Kar (Mukto)', displayKar: '-' },
+            { vowel: 'আ', kar: 'া', name: 'Aa-kar', displayKar: 'া' },
+            { vowel: 'ই', kar: 'ি', name: 'I-kar', displayKar: 'ি' },
+            { vowel: 'ঈ', kar: 'ী', name: 'Ii-kar', displayKar: 'ী' },
+            { vowel: 'উ', kar: 'ু', name: 'U-kar', displayKar: 'ু' },
+            { vowel: 'ঊ', kar: 'ূ', name: 'Uu-kar', displayKar: 'ূ' },
+            { vowel: 'ঋ', kar: 'ৃ', name: 'Ri-kar', displayKar: 'ৃ' },
+            { vowel: 'এ', kar: 'ে', name: 'E-kar', displayKar: 'ে' },
+            { vowel: 'ঐ', kar: 'ৈ', name: 'Oi-kar', displayKar: 'ৈ' },
+            { vowel: 'ও', kar: 'ো', name: 'O-kar', displayKar: 'ো' },
+            { vowel: 'ঔ', kar: 'ৌ', name: 'Ou-kar', displayKar: 'ৌ' }
+        ];
+
+        // State
+        let selectedConsonant = null;
+
+        // --- INIT ---
+        const gridContainer = document.getElementById('consonantGrid');
+        const searchBox = document.getElementById('searchBox');
+        const emptyState = document.getElementById('emptyState');
+        const contentState = document.getElementById('contentState');
+        const selectedCharDisplay = document.getElementById('selectedCharDisplay');
+        const tableBody = document.getElementById('tableBody');
+
+        // Render Grid
+        function renderGrid(filter = "") {
+            gridContainer.innerHTML = '';
+            
+            consonants.forEach(char => {
+                if (char.includes(filter)) {
+                    const btn = document.createElement('div');
+                    btn.className = 'char-btn';
+                    btn.textContent = char;
+                    btn.onclick = () => selectConsonant(char, btn);
+                    
+                    if (selectedConsonant === char) {
+                        btn.classList.add('active');
+                    }
+                    
+                    gridContainer.appendChild(btn);
+                }
+            });
+        }
+
+        // Handle Selection
+        function selectConsonant(char, btnElement) {
+            // Update UI state
+            selectedConsonant = char;
+            
+            // Visual toggle of grid items
+            document.querySelectorAll('.char-btn').forEach(b => b.classList.remove('active'));
+            if(btnElement) btnElement.classList.add('active');
+            else {
+                // Determine active button if triggered via search/re-render logic
+                const buttons = Array.from(document.querySelectorAll('.char-btn'));
+                const target = buttons.find(b => b.textContent === char);
+                if(target) target.classList.add('active');
+            }
+
+            // Switch panel view
+            emptyState.style.display = 'none';
+            contentState.style.display = 'block';
+            
+            // Update big display
+            selectedCharDisplay.textContent = char;
+
+            // Generate Table
+            generateTable(char);
+        }
+
+        function generateTable(char) {
+            tableBody.innerHTML = '';
+
+            // Check if it's a modifier (like ং or ঃ), which usually doesn't take vowels well
+            // But we will allow it technically, though linguistically strange.
+            
+            vowelMap.forEach(v => {
+                const tr = document.createElement('tr');
+                
+                // Logic: 
+                // 1. Independent Vowel column (e.g., অ, আ)
+                // 2. Kar Symbol column (e.g., -, া)
+                // 3. Combined Result (e.g., ক, কা)
+                
+                // Note: JS string concatenation automatically handles complex text rendering
+                // so char + kar works for rendering even if kar visually appears before char (like ি)
+                const combination = char + v.kar;
+
+                tr.innerHTML = `
+                    <td>
+                        <div style="font-weight:600;">${v.name}</div>
+                        <div style="color:#888; font-size:0.9em;">( ${v.displayKar} )</div>
+                    </td>
+                    <td class="vowel-col">${v.vowel}</td>
+                    <td class="result-col">${combination}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // Copy Function
+        function copyAll() {
+            if (!selectedConsonant) return;
+            
+            // Build a string: "ক কা কি কী..."
+            const sequence = vowelMap.map(v => selectedConsonant + v.kar).join(' ');
+            
+            // Fallback for clipboard if navigator API fails (older browsers)
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(sequence).then(showToast, (err) => {
+                    console.error('Async: Could not copy text: ', err);
+                });
+            } else {
+                // TextArea hack
+                const textArea = document.createElement("textarea");
+                textArea.value = sequence;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-9999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast();
+                } catch (err) {
+                    console.error('Fallback: Unable to copy', err);
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        // Toast Notification
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // Search Listener
+        searchBox.addEventListener('keyup', (e) => {
+            renderGrid(e.target.value);
+        });
+
+        // Initial Render
+        renderGrid();
+
+    </script>
+</body>
+</html>
